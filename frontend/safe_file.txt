@@ -1,0 +1,2 @@
+This is a perfectly safe text file used to test the Cybershield Malware Scanner.
+It contains no malicious code.

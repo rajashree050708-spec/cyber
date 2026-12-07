@@ -1,0 +1,384 @@
+{
+  "users": [
+    {
+      "id": "ADM-000",
+      "name": "System Administrator",
+      "email": "admin@email.com",
+      "password": "Admin@123",
+      "role": "admin",
+      "department": "Security Operations",
+      "lastActive": "2026-11-14T01:10:00.000Z",
+      "status": "active",
+      "mfaEnabled": true,
+      "pin": "1234"
+    },
+    {
+      "id": "ADM-001",
+      "name": "System Administrator",
+      "email": "admin@cybershield.com",
+      "password": "96ed0d11e557f80ec9977fbd37a70208:43657a4b617e35ad65c432940dc00e3a04bd8e1d92282fe415e2672a770ec5c4af2411b5b952275e41567dc74b2854366b304121f3b66eec422dfe54c5f18712",
+      "role": "admin",
+      "department": "Security Operations",
+      "lastActive": "2026-11-02T06:28:43.583Z",
+      "status": "active",
+      "mfaEnabled": true,
+      "pin": "f5e40e037f4bb7091bd8ea20eb1d1ef8:87d9e65a5668b62383557112598f78c6c472eeea1e2f0af60b4050c02c4f9a6b8ad1ffb5a78a4e07747f981d6373e9a5fc8689b7709e32eb88f5768c6d191c00"
+    },
+    {
+      "id": "1",
+      "name": "Sarah Chen",
+      "email": "sarah.chen@acmecorp.com",
+      "password": "ee88eaeadc731aba20bb1429fa79c096:ecfe273d9086bac14837be5a624a1800cf5e0c56fb719fd5b6a8caf3ca7910464929498b78cda20f4d406aa9ca8286a63b9295268cd2417996a3b950050ae95c",
+      "role": "admin",
+      "department": "Security Operations",
+      "lastActive": "2026-11-02T06:28:50.470Z",
+      "status": "active",
+      "mfaEnabled": true,
+      "pin": "3f3682d330d6586ab6f91617cd6dabd1:8ba5d7dd7dd4bfdd1f823e4d982bac5db6774a77349acd565f6d1bddceea0372ad7cb302f90e0b87f66600f6e8effd6cfc8e09e8e25561ab098fc466be213d34"
+    },
+    {
+      "id": "2",
+      "name": "Marcus Johnson",
+      "email": "marcus.j@acmecorp.com",
+      "password": "Analyst@123",
+      "role": "analyst",
+      "department": "Incident Response",
+      "lastActive": "2026-07-02T12:30:00Z",
+      "status": "active",
+      "mfaEnabled": false
+    },
+    {
+      "id": "3",
+      "name": "Emily Watson",
+      "email": "emily.w@acmecorp.com",
+      "password": "Analyst@123",
+      "role": "analyst",
+      "department": "Threat Intelligence",
+      "lastActive": "2026-07-02T10:15:00Z",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "4",
+      "name": "Alex Rivera",
+      "email": "alex.r@acmecorp.com",
+      "password": "Manager@123",
+      "role": "manager",
+      "department": "Security Operations",
+      "lastActive": "2026-07-02T18:00:00Z",
+      "status": "active",
+      "mfaEnabled": true
+    },
+    {
+      "id": "5",
+      "name": "James Park",
+      "email": "james.p@acmecorp.com",
+      "password": "Viewer@123",
+      "role": "viewer",
+      "department": "Compliance",
+      "lastActive": "2026-07-02T09:00:00Z",
+      "status": "inactive",
+      "mfaEnabled": false
+    },
+    {
+      "id": "1783008641496",
+      "name": "Test User",
+      "email": "test-user@acmecorp.com",
+      "password": "Password@123",
+      "role": "analyst",
+      "department": "Acme Security",
+      "status": "active",
+      "lastActive": "2026-07-02T16:10:41.624Z",
+      "mfaEnabled": true,
+      "phone": "+1 (555) 123-4567"
+    },
+    {
+      "id": "1783009020614",
+      "name": "gokul m",
+      "email": "admin123@gamil.com",
+      "password": "Admin@123",
+      "role": "analyst",
+      "department": "Acme Security",
+      "status": "active",
+      "lastActive": "2026-07-02T16:17:00.614Z",
+      "mfaEnabled": true,
+      "phone": "2345678987"
+    }
+  ],
+  "activities": [
+    {
+      "id": "1783009020616",
+      "action": "Signed in to portal",
+      "target": "Dashboard",
+      "user": "gokul m",
+      "timestamp": "2026-07-02T16:17:00.614Z",
+      "type": "system"
+    },
+    {
+      "id": "1783009020615",
+      "action": "Registered new account",
+      "target": "admin123@gamil.com",
+      "user": "gokul m",
+      "timestamp": "2026-07-02T16:17:00.614Z",
+      "type": "user"
+    },
+    {
+      "id": "1783008641624",
+      "action": "Signed in to portal",
+      "target": "Dashboard",
+      "user": "Test User",
+      "timestamp": "2026-07-02T16:10:41.624Z",
+      "type": "system"
+    },
+    {
+      "id": "1783008641500",
+      "action": "Signed in to portal",
+      "target": "Dashboard",
+      "user": "Test User",
+      "timestamp": "2026-07-02T16:10:41.498Z",
+      "type": "system"
+    },
+    {
+      "id": "1783008641499",
+      "action": "Registered new account",
+      "target": "test-user@acmecorp.com",
+      "user": "Test User",
+      "timestamp": "2026-07-02T16:10:41.498Z",
+      "type": "user"
+    },
+    {
+      "id": "1",
+      "action": "Updated status",
+      "target": "INC-2024-0847",
+      "user": "Sarah Chen",
+      "timestamp": "2026-07-02T14:45:00Z",
+      "type": "incident"
+    },
+    {
+      "id": "2",
+      "action": "Created incident",
+      "target": "INC-2024-0846",
+      "user": "System",
+      "timestamp": "2026-07-02T06:12:00Z",
+      "type": "incident"
+    },
+    {
+      "id": "3",
+      "action": "Patched vulnerability",
+      "target": "CVE-2024-21412",
+      "user": "Alex Rivera",
+      "timestamp": "2026-07-01T16:00:00Z",
+      "type": "vulnerability"
+    },
+    {
+      "id": "4",
+      "action": "Generated report",
+      "target": "Monthly Security Report",
+      "user": "Emily Watson",
+      "timestamp": "2026-07-01T10:00:00Z",
+      "type": "system"
+    },
+    {
+      "id": "5",
+      "action": "Added user",
+      "target": "James Park",
+      "user": "Sarah Chen",
+      "timestamp": "2026-06-30T09:00:00Z",
+      "type": "user"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-2024-0847",
+      "title": "Ransomware Detection on Finance Server",
+      "description": "Suspicious encryption activity detected on FIN-SRV-03",
+      "status": "investigating",
+      "priority": "critical",
+      "assignee": "Sarah Chen",
+      "category": "Malware",
+      "createdAt": "2026-07-02T08:23:00Z",
+      "updatedAt": "2026-07-02T14:45:00Z",
+      "affectedSystems": 3
+    },
+    {
+      "id": "INC-2024-0846",
+      "title": "Unauthorized Access Attempt - Admin Portal",
+      "description": "Multiple failed login attempts from foreign IP",
+      "status": "open",
+      "priority": "high",
+      "assignee": "Marcus Johnson",
+      "category": "Access Control",
+      "createdAt": "2026-07-02T06:12:00Z",
+      "updatedAt": "2026-07-02T06:12:00Z",
+      "affectedSystems": 1
+    },
+    {
+      "id": "INC-2024-0845",
+      "title": "DDoS Attack on Production API",
+      "description": "Traffic spike exceeding 50Gbps detected",
+      "status": "contained",
+      "priority": "critical",
+      "assignee": "Alex Rivera",
+      "category": "Network",
+      "createdAt": "2026-07-01T22:30:00Z",
+      "updatedAt": "2026-07-02T01:15:00Z",
+      "affectedSystems": 5
+    },
+    {
+      "id": "INC-2024-0844",
+      "title": "Phishing Campaign Targeting Employees",
+      "description": "Credential harvesting emails impersonating IT department",
+      "status": "resolved",
+      "priority": "medium",
+      "assignee": "Emily Watson",
+      "category": "Phishing",
+      "createdAt": "2026-07-01T10:00:00Z",
+      "updatedAt": "2026-07-01T18:30:00Z",
+      "affectedSystems": 0
+    },
+    {
+      "id": "INC-2024-0843",
+      "title": "Data Exfiltration Alert - S3 Bucket",
+      "description": "Unusual outbound data transfer from cloud storage",
+      "status": "investigating",
+      "priority": "high",
+      "assignee": "Sarah Chen",
+      "category": "Data Breach",
+      "createdAt": "2026-06-30T16:45:00Z",
+      "updatedAt": "2026-07-01T09:20:00Z",
+      "affectedSystems": 2
+    },
+    {
+      "id": "INC-2024-0842",
+      "title": "Zero-Day Exploit in Web Application",
+      "description": "CVE-2024-XXXX exploitation attempt blocked by WAF",
+      "status": "closed",
+      "priority": "critical",
+      "assignee": "Alex Rivera",
+      "category": "Vulnerability",
+      "createdAt": "2026-06-29T03:15:00Z",
+      "updatedAt": "2026-06-30T11:00:00Z",
+      "affectedSystems": 1
+    },
+    {
+      "id": "INC-2024-0841",
+      "title": "Insider Threat - Privilege Escalation",
+      "description": "Employee accessed restricted database without authorization",
+      "status": "open",
+      "priority": "high",
+      "assignee": "Marcus Johnson",
+      "category": "Insider Threat",
+      "createdAt": "2026-06-28T14:20:00Z",
+      "updatedAt": "2026-06-28T14:20:00Z",
+      "affectedSystems": 1
+    },
+    {
+      "id": "INC-2024-0840",
+      "title": "Malware Found on Endpoint DEV-042",
+      "description": "Trojan detected during scheduled scan",
+      "status": "resolved",
+      "priority": "medium",
+      "assignee": "Emily Watson",
+      "category": "Malware",
+      "createdAt": "2026-06-27T09:30:00Z",
+      "updatedAt": "2026-06-27T15:45:00Z",
+      "affectedSystems": 1
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "VUL-001",
+      "cveId": "CVE-2024-21762",
+      "title": "FortiOS SSL VPN Buffer Overflow",
+      "severity": "critical",
+      "cvssScore": 9.8,
+      "patchStatus": "unpatched",
+      "affectedAssets": 12,
+      "discoveredAt": "2026-06-27T00:00:00Z",
+      "dueDate": "2026-07-04T00:00:00Z",
+      "description": "Remote code execution via crafted HTTP requests"
+    },
+    {
+      "id": "VUL-002",
+      "cveId": "CVE-2024-1086",
+      "title": "Linux Kernel Use-After-Free",
+      "severity": "high",
+      "cvssScore": 7.8,
+      "patchStatus": "in_progress",
+      "affectedAssets": 45,
+      "discoveredAt": "2026-06-25T00:00:00Z",
+      "dueDate": "2026-07-09T00:00:00Z",
+      "description": "Local privilege escalation in netfilter subsystem"
+    },
+    {
+      "id": "VUL-003",
+      "cveId": "CVE-2024-21412",
+      "title": "Windows SmartScreen Bypass",
+      "severity": "high",
+      "cvssScore": 8.1,
+      "patchStatus": "patched",
+      "affectedAssets": 230,
+      "discoveredAt": "2026-06-22T00:00:00Z",
+      "dueDate": "2026-06-29T00:00:00Z",
+      "description": "Security feature bypass via malicious file download"
+    },
+    {
+      "id": "VUL-004",
+      "cveId": "CVE-2024-0519",
+      "title": "OpenSSL Denial of Service",
+      "severity": "medium",
+      "cvssScore": 5.3,
+      "patchStatus": "patched",
+      "affectedAssets": 18,
+      "discoveredAt": "2026-06-18T00:00:00Z",
+      "dueDate": "2026-07-02T00:00:00Z",
+      "description": "NULL pointer dereference in PKCS12 parsing"
+    },
+    {
+      "id": "VUL-005",
+      "cveId": "CVE-2024-23897",
+      "title": "Jenkins Arbitrary File Read",
+      "severity": "critical",
+      "cvssScore": 9.1,
+      "patchStatus": "unpatched",
+      "affectedAssets": 3,
+      "discoveredAt": "2026-06-15T00:00:00Z",
+      "dueDate": "2026-06-22T00:00:00Z",
+      "description": "Arbitrary file read via CLI command parser"
+    },
+    {
+      "id": "VUL-006",
+      "cveId": "CVE-2024-0204",
+      "title": "GoAnywhere MFT Authentication Bypass",
+      "severity": "critical",
+      "cvssScore": 9.8,
+      "patchStatus": "in_progress",
+      "affectedAssets": 2,
+      "discoveredAt": "2026-06-12T00:00:00Z",
+      "dueDate": "2026-06-19T00:00:00Z",
+      "description": "Pre-auth RCE in admin portal"
+    }
+  ],
+  "notifications": [
+    {
+      "_id": "NOTIF-001",
+      "fileName": "malware_test.bat",
+      "userName": "Sarah Chen",
+      "malwareName": "Trojan.BAT.Generic",
+      "severity": "Critical",
+      "isRead": false,
+      "createdAt": "2026-11-02T05:43:29.702Z"
+    },
+    {
+      "_id": "NOTIF-002",
+      "fileName": "suspicious_payload.exe",
+      "userName": "Marcus Johnson",
+      "malwareName": "Backdoor.Win32.Agent",
+      "severity": "High",
+      "isRead": false,
+      "createdAt": "2026-11-02T04:43:29.706Z"
+    }
+  ],
+  "scanHistory": [],
+  "inbox": []
+}

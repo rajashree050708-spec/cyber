@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield | Backend Administration Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #030712;
+      --bg-surface: #0b1329;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border: #1e293b;
+      --border-accent: rgba(56, 189, 248, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #06b6d4;
+      --cyan-glow: #00f0ff;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan-glow), #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      letter-spacing: 0.5px;
+    }
+    .nav-list {
+      padding: 16px 12px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+    .nav-item button {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .nav-item button:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+    .nav-item.active button {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--cyan-glow);
+      border-color: rgba(6, 182, 212, 0.3);
+      font-weight: 600;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.9); }
+    }
+
+    /* Main Container */
+    .main-content {
+      flex-grow: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+      max-width: 1400px;
+    }
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-title h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: white;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.3);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--cyan);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .stat-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+    }
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-icon {
+      font-size: 18px;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+    .stat-subtext {
+      font-size: 12px;
+      color: var(--emerald);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .stat-subtext.danger { color: var(--red); }
+    .stat-subtext.warning { color: var(--amber); }
+
+    /* Tables & Content Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 14px 8px 34px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+      width: 280px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+    .select-filter {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    .select-filter:focus { border-color: var(--cyan); }
+
+    /* Table styling */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      color: #cbd5e1;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .badge-critical { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-high { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-medium { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-low { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-admin { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-user { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-active { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge-inactive { background: rgba(100, 116, 139, 0.15); color: #94a3b8; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .page-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      width: 90%;
+      max-width: 540px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+      animation: modalIn 0.2s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--text-main); }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .form-input, .form-select, .form-textarea {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--cyan);
+    }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Activities list */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+    .activity-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(6, 182, 212, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-size: 14px;
+    }
+    .activity-details { flex-grow: 1; }
+    .activity-action { font-size: 13.5px; font-weight: 600; color: var(--text-main); }
+    .activity-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+      padding: 12px 20px;
+      border-radius: 8px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 2000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <div class="brand-title">CYBERSHIELD</div>
+        <span class="brand-badge">ADMIN CONSOLE</span>
+      </div>
+    </div>
+    <ul class="nav-list">
+      <li class="nav-item active" data-tab="overview"><button>📊 Overview</button></li>
+      <li class="nav-item" data-tab="users"><button>👥 User Management</button></li>
+      <li class="nav-item" data-tab="projects"><button>📁 Projects</button></li>
+      <li class="nav-item" data-tab="vulnerabilities"><button>🛡️ Vulnerabilities (CVE)</button></li>
+      <li class="nav-item" data-tab="incidents"><button>🚨 Security Incidents</button></li>
+      <li class="nav-item" data-tab="scans"><button>🔍 Antivirus Scans</button></li>
+      <li class="nav-item" data-tab="notifications">
+        <button>
+          🔔 Threat Alerts
+          <span class="nav-badge" id="alert-count" style="display:none">0</span>
+        </button>
+      </li>
+      <li class="nav-item" data-tab="messages"><button>📬 Inquiries & Messages</button></li>
+      <li class="nav-item" data-tab="settings"><button>⚙️ System Settings</button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <span class="status-dot"></span> SQLite WAL Engine Online
+      </div>
+      <div>Database: <code>cybershield.db</code></div>
+      <div>Port: <code>8000</code></div>
+      <a href="http://localhost:5173" target="_blank" style="color:var(--cyan); text-decoration:none; margin-top:4px; font-weight:600;">&larr; Return to Website</a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="top-header">
+      <div class="header-title">
+        <h1 id="view-title">System Overview & Analytics</h1>
+        <p id="view-subtitle">Live real-time metrics and database management for CyberShield</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-secondary" onclick="refreshCurrentTab()">🔄 Refresh</button>
+        <button class="btn btn-primary" id="btn-add-entity" style="display:none;" onclick="openCreateModal()">+ Add New Record</button>
+      </div>
+    </div>
+
+    <!-- Stat Metric Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Total Users</span>
+          <span class="stat-icon">👥</span>
+        </div>
+        <div class="stat-value" id="stat-users">0</div>
+        <div class="stat-subtext">Active Database Records</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Total Projects</span>
+          <span class="stat-icon">📁</span>
+        </div>
+        <div class="stat-value" id="stat-projects">0</div>
+        <div class="stat-subtext">Managed Security Scopes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Total Vulnerabilities</span>
+          <span class="stat-icon">🛡️</span>
+        </div>
+        <div class="stat-value" id="stat-vulns">0</div>
+        <div class="stat-subtext" id="stat-vulns-sub">0 Critical</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Total Scans Run</span>
+          <span class="stat-icon">🔍</span>
+        </div>
+        <div class="stat-value" id="stat-scans">0</div>
+        <div class="stat-subtext">Antivirus Engine Logs</div>
+      </div>
+    </div>
+
+    <!-- Tab View Container -->
+    <div id="tab-content">
+      <!-- Injected by JavaScript -->
+    </div>
+  </main>
+
+  <!-- Universal Modal for Create / Edit / Delete -->
+  <div class="modal-backdrop" id="universal-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Edit Record</div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Injected Form Fields -->
+      </div>
+      <div class="modal-footer" id="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="modal-save-btn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Changes saved successfully</div>
+
+  <script>
+    let currentTab = 'overview';
+    let globalStats = {};
+    let searchDebounceTimer = null;
+
+    // Table state
+    const tableState = {
+      users: { page: 1, limit: 10, search: '', role: '', status: '' },
+      projects: { page: 1, limit: 10, search: '', status: '', category: '' },
+      vulnerabilities: { page: 1, limit: 10, search: '', severity: '', patch_status: '' },
+      incidents: { page: 1, limit: 10, search: '', priority: '', status: '' },
+      scans: { page: 1, limit: 10, search: '', status: '' },
+      notifications: { page: 1, limit: 15, search: '', unreadOnly: false },
+      messages: { page: 1, limit: 10, search: '', type: '' }
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/stats');
+        globalStats = await res.json();
+        document.getElementById('stat-users').innerText = globalStats.totalUsers || 0;
+        document.getElementById('stat-projects').innerText = globalStats.totalProjects || 0;
+        document.getElementById('stat-vulns').innerText = globalStats.totalVulnerabilities || 0;
+        document.getElementById('stat-vulns-sub').innerText = `${globalStats.criticalVulnerabilities || 0} Critical, ${globalStats.resolvedVulnerabilities || 0} Resolved`;
+        document.getElementById('stat-scans').innerText = globalStats.totalScans || 0;
+
+        const alertBadge = document.getElementById('alert-count');
+        if (globalStats.unreadNotifications > 0) {
+          alertBadge.style.display = 'inline-block';
+          alertBadge.innerText = globalStats.unreadNotifications;
+        } else {
+          alertBadge.style.display = 'none';
+        }
+      } catch (e) {
+        console.error('Failed to load stats:', e);
+      }
+    }
+
+    // Tab Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        currentTab = item.getAttribute('data-tab');
+        renderTab();
+      });
+    });
+
+    function refreshCurrentTab() {
+      fetchStats();
+      renderTab();
+      showToast('Data refreshed');
+    }
+
+    function renderTab() {
+      const btnAdd = document.getElementById('btn-add-entity');
+      const title = document.getElementById('view-title');
+      const subtitle = document.getElementById('view-subtitle');
+
+      if (['users', 'projects', 'vulnerabilities', 'incidents'].includes(currentTab)) {
+        btnAdd.style.display = 'inline-flex';
+      } else {
+        btnAdd.style.display = 'none';
+      }
+
+      switch (currentTab) {
+        case 'overview':
+          title.innerText = 'System Overview & Analytics';
+          subtitle.innerText = 'Live metrics, active operations, and audit trail';
+          renderOverview();
+          break;
+        case 'users':
+          title.innerText = 'User Management';
+          subtitle.innerText = 'Manage system administrators, analysts, and registered clients';
+          renderUsers();
+          break;
+        case 'projects':
+          title.innerText = 'Security Projects';
+          subtitle.innerText = 'Client engagements, threat mitigation scopes, and delivery';
+          renderProjects();
+          break;
+        case 'vulnerabilities':
+          title.innerText = 'Vulnerability (CVE) Registry';
+          subtitle.innerText = 'Tracked security advisories, CVSS scores, and patch lifecycles';
+          renderVulnerabilities();
+          break;
+        case 'incidents':
+          title.innerText = 'Security Incidents';
+          subtitle.innerText = 'Live triage queue, active investigations, and system breaches';
+          renderIncidents();
+          break;
+        case 'scans':
+          title.innerText = 'Antivirus & File Scans';
+          subtitle.innerText = 'Uploaded payload telemetry, hash analysis, and malware detection';
+          renderScans();
+          break;
+        case 'notifications':
+          title.innerText = 'Threat Alerts';
+          subtitle.innerText = 'Immediate security notifications and infected file alarms';
+          renderNotifications();
+          break;
+        case 'messages':
+          title.innerText = 'Inquiries & Consultation Inbox';
+          subtitle.innerText = 'Messages received from website consultation and contact forms';
+          renderMessages();
+          break;
+        case 'settings':
+          title.innerText = 'System Settings';
+          subtitle.innerText = 'CyberShield engine configurations and security controls';
+          renderSettings();
+          break;
+      }
+    }
+
+    // --- OVERVIEW ---
+    function renderOverview() {
+      const container = document.getElementById('tab-content');
+      const activities = globalStats.recentActivities || [];
+
+      container.innerHTML = `
+        <div style="display:grid; grid-template-columns: 2fr 1fr; gap:24px;">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🛡️ Critical System Health</div>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:16px;">
+              <div style="background:var(--bg-surface); padding:16px; border-radius:10px; border:1px solid var(--border);">
+                <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase;">Critical CVEs</div>
+                <div style="font-size:24px; font-weight:800; color:var(--red); margin-top:4px;">${globalStats.criticalVulnerabilities || 0}</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">Requires immediate patching</div>
+              </div>
+              <div style="background:var(--bg-surface); padding:16px; border-radius:10px; border:1px solid var(--border);">
+                <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase;">Open Incidents</div>
+                <div style="font-size:24px; font-weight:800; color:var(--amber); margin-top:4px;">${globalStats.openIncidents || 0}</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">Under active investigation</div>
+              </div>
+              <div style="background:var(--bg-surface); padding:16px; border-radius:10px; border:1px solid var(--border);">
+                <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase;">Resolved CVEs</div>
+                <div style="font-size:24px; font-weight:800; color:var(--emerald); margin-top:4px;">${globalStats.resolvedVulnerabilities || 0}</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">Patched and verified</div>
+              </div>
+              <div style="background:var(--bg-surface); padding:16px; border-radius:10px; border:1px solid var(--border);">
+                <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase;">Unread Inquiries</div>
+                <div style="font-size:24px; font-weight:800; color:var(--cyan); margin-top:4px;">${globalStats.unreadMessages || 0}</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">Website form leads</div>
+              </div>
+            </div>
+            <div style="margin-top:24px; display:flex; gap:12px;">
+              <button class="btn btn-primary" onclick="navigateToTab('vulnerabilities')">Review Vulnerabilities &rarr;</button>
+              <button class="btn btn-secondary" onclick="navigateToTab('incidents')">View Incidents &rarr;</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">⚡ Recent Audit Trail</div>
+            </div>
+            <div class="activity-list">
+              ${activities.length === 0 ? '<div style="color:var(--text-dim); font-size:13px;">No recent activities logged</div>' : activities.map(a => `
+                <div class="activity-item">
+                  <div class="activity-icon">🛡️</div>
+                  <div class="activity-details">
+                    <div class="activity-action">${escapeHtml(a.action)} - <span style="color:var(--cyan);">${escapeHtml(a.target)}</span></div>
+                    <div class="activity-meta">By ${escapeHtml(a.user)} &bull; ${new Date(a.timestamp).toLocaleString()}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function navigateToTab(tabName) {
+      document.querySelector(`[data-tab="${tabName}"]`).click();
+    }
+
+    // --- USERS ---
+    async function renderUsers() {
+      const state = tableState.users;
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading users...</p></div>';
+
+      const query = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        search: state.search,
+        role: state.role,
+        status: state.status
+      });
+
+      try {
+        const res = await fetch(`/api/users?${query}`);
+        const data = await res.json();
+        const records = data.records || [];
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">👥 Registered Users & Administrators (${data.total || 0})</div>
+              <div class="filter-bar">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" class="search-input" placeholder="Search name, email, dept..." value="${escapeHtml(state.search)}" oninput="handleSearch('users', this.value)" />
+                </div>
+                <select class="select-filter" onchange="handleFilter('users', 'role', this.value)">
+                  <option value="">All Roles</option>
+                  <option value="admin" ${state.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  <option value="analyst" ${state.role === 'analyst' ? 'selected' : ''}>Analyst</option>
+                  <option value="manager" ${state.role === 'manager' ? 'selected' : ''}>Manager</option>
+                  <option value="viewer" ${state.role === 'viewer' ? 'selected' : ''}>Viewer</option>
+                </select>
+                <select class="select-filter" onchange="handleFilter('users', 'status', this.value)">
+                  <option value="">All Statuses</option>
+                  <option value="active" ${state.status === 'active' ? 'selected' : ''}>Active</option>
+                  <option value="inactive" ${state.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User / Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-dim);">No users found matching query.</td></tr>' : records.map(u => `
+                    <tr>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan);">${escapeHtml(u.id)}</td>
+                      <td style="font-weight:600; color:var(--text-main);">${escapeHtml(u.name)}</td>
+                      <td>${escapeHtml(u.email)}</td>
+                      <td><span class="badge ${u.role === 'admin' ? 'badge-admin' : 'badge-user'}">${escapeHtml(u.role)}</span></td>
+                      <td>${escapeHtml(u.department || 'Security Operations')}</td>
+                      <td><span class="badge ${u.status === 'active' ? 'badge-active' : 'badge-inactive'}">${escapeHtml(u.status)}</span></td>
+                      <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                      <td>
+                        <button class="btn btn-secondary btn-sm" onclick='openEditModal("users", ${JSON.stringify(u)})'>Edit</button>
+                        ${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick='confirmDelete("users", "${u.id}", "${escapeHtml(u.name)}")'>Delete</button>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div>Page ${data.page} of ${data.totalPages || 1} &bull; Total ${data.total} records</div>
+              <div class="page-controls">
+                <button class="btn btn-secondary btn-sm" ${data.page <= 1 ? 'disabled' : ''} onclick="changePage('users', ${data.page - 1})">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" ${data.page >= data.totalPages ? 'disabled' : ''} onclick="changePage('users', ${data.page + 1})">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading users: ${err.message}</p></div>`;
+      }
+    }
+
+    // --- PROJECTS ---
+    async function renderProjects() {
+      const state = tableState.projects;
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading projects...</p></div>';
+
+      const query = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        search: state.search,
+        status: state.status,
+        category: state.category
+      });
+
+      try {
+        const res = await fetch(`/api/projects?${query}`);
+        const data = await res.json();
+        const records = data.records || [];
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">📁 Security Projects (${data.total || 0})</div>
+              <div class="filter-bar">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" class="search-input" placeholder="Search title, client..." value="${escapeHtml(state.search)}" oninput="handleSearch('projects', this.value)" />
+                </div>
+                <select class="select-filter" onchange="handleFilter('projects', 'status', this.value)">
+                  <option value="">All Statuses</option>
+                  <option value="in_progress" ${state.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="completed" ${state.status === 'completed' ? 'selected' : ''}>Completed</option>
+                  <option value="planning" ${state.status === 'planning' ? 'selected' : ''}>Planning</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Project Title</th>
+                    <th>Category</th>
+                    <th>Client</th>
+                    <th>Lead Analyst</th>
+                    <th>Threats Prevented</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-dim);">No projects found.</td></tr>' : records.map(p => `
+                    <tr>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan);">${escapeHtml(p.id)}</td>
+                      <td style="font-weight:600; color:var(--text-main);">${escapeHtml(p.title)}</td>
+                      <td>${escapeHtml(p.category)}</td>
+                      <td>${escapeHtml(p.client)}</td>
+                      <td>${escapeHtml(p.lead_analyst || 'N/A')}</td>
+                      <td style="color:var(--emerald); font-weight:700;">${p.threats_prevented}</td>
+                      <td><span class="badge ${p.status === 'completed' ? 'badge-low' : 'badge-high'}">${escapeHtml(p.status)}</span></td>
+                      <td>
+                        <button class="btn btn-secondary btn-sm" onclick='openEditModal("projects", ${JSON.stringify(p)})'>Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick='confirmDelete("projects", "${p.id}", "${escapeHtml(p.title)}")'>Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div>Page ${data.page} of ${data.totalPages || 1} &bull; Total ${data.total} records</div>
+              <div class="page-controls">
+                <button class="btn btn-secondary btn-sm" ${data.page <= 1 ? 'disabled' : ''} onclick="changePage('projects', ${data.page - 1})">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" ${data.page >= data.totalPages ? 'disabled' : ''} onclick="changePage('projects', ${data.page + 1})">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading projects: ${err.message}</p></div>`;
+      }
+    }
+
+    // --- VULNERABILITIES ---
+    async function renderVulnerabilities() {
+      const state = tableState.vulnerabilities;
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading vulnerabilities...</p></div>';
+
+      const query = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        search: state.search,
+        severity: state.severity,
+        patch_status: state.patch_status
+      });
+
+      try {
+        const res = await fetch(`/api/vulnerabilities?${query}`);
+        const data = await res.json();
+        const records = data.records || [];
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🛡️ Tracked CVEs & Security Advisories (${data.total || 0})</div>
+              <div class="filter-bar">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" class="search-input" placeholder="Search CVE ID, title..." value="${escapeHtml(state.search)}" oninput="handleSearch('vulnerabilities', this.value)" />
+                </div>
+                <select class="select-filter" onchange="handleFilter('vulnerabilities', 'severity', this.value)">
+                  <option value="">All Severities</option>
+                  <option value="critical" ${state.severity === 'critical' ? 'selected' : ''}>Critical</option>
+                  <option value="high" ${state.severity === 'high' ? 'selected' : ''}>High</option>
+                  <option value="medium" ${state.severity === 'medium' ? 'selected' : ''}>Medium</option>
+                  <option value="low" ${state.severity === 'low' ? 'selected' : ''}>Low</option>
+                </select>
+                <select class="select-filter" onchange="handleFilter('vulnerabilities', 'patch_status', this.value)">
+                  <option value="">All Patch Statuses</option>
+                  <option value="unpatched" ${state.patch_status === 'unpatched' ? 'selected' : ''}>Unpatched</option>
+                  <option value="in_progress" ${state.patch_status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="patched" ${state.patch_status === 'patched' ? 'selected' : ''}>Patched</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CVE ID</th>
+                    <th>Vulnerability Title</th>
+                    <th>CVSS</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Assets</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-dim);">No vulnerabilities found.</td></tr>' : records.map(v => `
+                    <tr>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan); font-weight:600;">${escapeHtml(v.cve_id)}</td>
+                      <td style="font-weight:600; color:var(--text-main);">${escapeHtml(v.title)}</td>
+                      <td style="font-weight:700; font-family:'JetBrains Mono', monospace; color:${v.cvss_score >= 9 ? 'var(--red)' : v.cvss_score >= 7 ? 'var(--amber)' : 'var(--emerald)'};">${v.cvss_score}</td>
+                      <td><span class="badge badge-${escapeHtml(v.severity)}">${escapeHtml(v.severity)}</span></td>
+                      <td><span class="badge ${v.patch_status === 'patched' ? 'badge-low' : v.patch_status === 'in_progress' ? 'badge-medium' : 'badge-critical'}">${escapeHtml(v.patch_status)}</span></td>
+                      <td>${v.affected_assets}</td>
+                      <td>
+                        <button class="btn btn-secondary btn-sm" onclick='openEditModal("vulnerabilities", ${JSON.stringify(v)})'>Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick='confirmDelete("vulnerabilities", "${v.id}", "${escapeHtml(v.cve_id)}")'>Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div>Page ${data.page} of ${data.totalPages || 1} &bull; Total ${data.total} records</div>
+              <div class="page-controls">
+                <button class="btn btn-secondary btn-sm" ${data.page <= 1 ? 'disabled' : ''} onclick="changePage('vulnerabilities', ${data.page - 1})">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" ${data.page >= data.totalPages ? 'disabled' : ''} onclick="changePage('vulnerabilities', ${data.page + 1})">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading vulnerabilities: ${err.message}</p></div>`;
+      }
+    }
+
+    // --- INCIDENTS ---
+    async function renderIncidents() {
+      const state = tableState.incidents;
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading incidents...</p></div>';
+
+      const query = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        search: state.search,
+        priority: state.priority,
+        status: state.status
+      });
+
+      try {
+        const res = await fetch(`/api/incidents?${query}`);
+        const data = await res.json();
+        const records = data.records || [];
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🚨 Active Security Incidents (${data.total || 0})</div>
+              <div class="filter-bar">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" class="search-input" placeholder="Search incidents..." value="${escapeHtml(state.search)}" oninput="handleSearch('incidents', this.value)" />
+                </div>
+                <select class="select-filter" onchange="handleFilter('incidents', 'priority', this.value)">
+                  <option value="">All Priorities</option>
+                  <option value="critical" ${state.priority === 'critical' ? 'selected' : ''}>Critical</option>
+                  <option value="high" ${state.priority === 'high' ? 'selected' : ''}>High</option>
+                  <option value="medium" ${state.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                </select>
+                <select class="select-filter" onchange="handleFilter('incidents', 'status', this.value)">
+                  <option value="">All Statuses</option>
+                  <option value="open" ${state.status === 'open' ? 'selected' : ''}>Open</option>
+                  <option value="investigating" ${state.status === 'investigating' ? 'selected' : ''}>Investigating</option>
+                  <option value="contained" ${state.status === 'contained' ? 'selected' : ''}>Contained</option>
+                  <option value="resolved" ${state.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Incident ID</th>
+                    <th>Title & Summary</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assignee</th>
+                    <th>Systems</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-dim);">No incidents found.</td></tr>' : records.map(inc => `
+                    <tr>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan); font-weight:600;">${escapeHtml(inc.id)}</td>
+                      <td>
+                        <div style="font-weight:600; color:var(--text-main);">${escapeHtml(inc.title)}</div>
+                        <div style="font-size:12px; color:var(--text-dim); margin-top:2px;">${escapeHtml(inc.description || '')}</div>
+                      </td>
+                      <td>${escapeHtml(inc.category)}</td>
+                      <td><span class="badge badge-${escapeHtml(inc.priority)}">${escapeHtml(inc.priority)}</span></td>
+                      <td><span class="badge ${inc.status === 'resolved' ? 'badge-low' : 'badge-high'}">${escapeHtml(inc.status)}</span></td>
+                      <td>${escapeHtml(inc.assignee)}</td>
+                      <td>${inc.affected_systems}</td>
+                      <td>
+                        <button class="btn btn-secondary btn-sm" onclick='openEditModal("incidents", ${JSON.stringify(inc)})'>Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick='confirmDelete("incidents", "${inc.id}", "${escapeHtml(inc.id)}")'>Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div>Page ${data.page} of ${data.totalPages || 1} &bull; Total ${data.total} records</div>
+              <div class="page-controls">
+                <button class="btn btn-secondary btn-sm" ${data.page <= 1 ? 'disabled' : ''} onclick="changePage('incidents', ${data.page - 1})">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" ${data.page >= data.totalPages ? 'disabled' : ''} onclick="changePage('incidents', ${data.page + 1})">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading incidents: ${err.message}</p></div>`;
+      }
+    }
+
+    // --- SCANS ---
+    async function renderScans() {
+      const state = tableState.scans;
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading scan logs...</p></div>';
+
+      const query = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        search: state.search,
+        status: state.status
+      });
+
+      try {
+        const res = await fetch(`/api/scans?${query}`);
+        const data = await res.json();
+        const records = data.records || [];
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🔍 Antivirus Scan History (${data.total || 0})</div>
+              <div class="filter-bar">
+                <div class="search-box">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" class="search-input" placeholder="Search file, hash, threat..." value="${escapeHtml(state.search)}" oninput="handleSearch('scans', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Scan ID</th>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>SHA-256 Hash</th>
+                    <th>Scan Status</th>
+                    <th>Threat Name</th>
+                    <th>User</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-dim);">No scans recorded yet. Upload a file on the homepage scanner to test.</td></tr>' : records.map(s => `
+                    <tr>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan);">${escapeHtml(s.id)}</td>
+                      <td style="font-weight:600; color:var(--text-main);">${escapeHtml(s.file_name)}</td>
+                      <td>${(s.file_size / 1024).toFixed(1)} KB</td>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-dim);">${escapeHtml(s.sha256_hash ? s.sha256_hash.slice(0, 16) + '...' : 'N/A')}</td>
+                      <td><span class="badge ${s.scan_status === 'Safe' ? 'badge-low' : 'badge-critical'}">${escapeHtml(s.scan_status)}</span></td>
+                      <td style="color:${s.virus_name ? 'var(--red)' : 'var(--text-dim)'}; font-weight:600;">${escapeHtml(s.virus_name || 'None (Clean)')}</td>
+                      <td>${escapeHtml(s.user_name || 'Guest')}</td>
+                      <td>${new Date(s.created_at).toLocaleString()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div>Page ${data.page} of ${data.totalPages || 1} &bull; Total ${data.total} records</div>
+              <div class="page-controls">
+                <button class="btn btn-secondary btn-sm" ${data.page <= 1 ? 'disabled' : ''} onclick="changePage('scans', ${data.page - 1})">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" ${data.page >= data.totalPages ? 'disabled' : ''} onclick="changePage('scans', ${data.page + 1})">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading scans: ${err.message}</p></div>`;
+      }
+    }
+
+    // --- NOTIFICATIONS ---
+    async function renderNotifications() {
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading notifications...</p></div>';
+
+      try {
+        const res = await fetch('/api/admin/notifications');
+        const records = await res.json();
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">🔔 Immediate Threat Notifications (${records.length})</div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Alert ID</th>
+                    <th>File Name</th>
+                    <th>Uploaded By</th>
+                    <th>Detected Threat</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-dim);">No alerts in system.</td></tr>' : records.map(n => `
+                    <tr>
+                      <td style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan);">${escapeHtml(n.id || n._id)}</td>
+                      <td style="font-weight:600; color:var(--text-main);">${escapeHtml(n.fileName || n.file_name)}</td>
+                      <td>${escapeHtml(n.userName || n.user_name)}</td>
+                      <td style="color:var(--red); font-weight:700;">${escapeHtml(n.malwareName || n.malware_name)}</td>
+                      <td><span class="badge badge-critical">${escapeHtml(n.severity || 'Critical')}</span></td>
+                      <td><span class="badge ${n.isRead || n.is_read ? 'badge-low' : 'badge-high'}">${n.isRead || n.is_read ? 'Read' : 'Unread'}</span></td>
+                      <td>${new Date(n.createdAt || n.created_at).toLocaleString()}</td>
+                      <td>
+                        ${!(n.isRead || n.is_read) ? `<button class="btn btn-secondary btn-sm" onclick="markAlertRead('${n.id || n._id}')">Mark Read</button>` : ''}
+                        <button class="btn btn-danger btn-sm" onclick="deleteAlert('${n.id || n._id}')">Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading alerts: ${err.message}</p></div>`;
+      }
+    }
+
+    async function markAlertRead(id) {
+      await fetch(`/api/admin/notifications/${id}/read`, { method: 'PUT' });
+      showToast('Notification marked as read');
+      fetchStats();
+      renderNotifications();
+    }
+
+    async function deleteAlert(id) {
+      if (!confirm('Are you sure you want to delete this alert?')) return;
+      await fetch(`/api/admin/notifications/${id}`, { method: 'DELETE' });
+      showToast('Alert deleted');
+      fetchStats();
+      renderNotifications();
+    }
+
+    // --- MESSAGES ---
+    async function renderMessages() {
+      const state = tableState.messages;
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading messages...</p></div>';
+
+      const query = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        search: state.search,
+        type: state.type
+      });
+
+      try {
+        const res = await fetch(`/api/messages?${query}`);
+        const data = await res.json();
+        const records = data.records || [];
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">📬 Website Consultations & Contact Submissions (${data.total || 0})</div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Sender Name</th>
+                    <th>Email</th>
+                    <th>Phone / Company</th>
+                    <th>Subject / Service</th>
+                    <th>Message</th>
+                    <th>Received</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-dim);">No inquiries received yet. Submit a message via the consultation or contact modal to test.</td></tr>' : records.map(m => `
+                    <tr>
+                      <td><span class="badge ${m.type === 'consultation' ? 'badge-user' : 'badge-admin'}">${escapeHtml(m.type)}</span></td>
+                      <td style="font-weight:600; color:var(--text-main);">${escapeHtml(m.name)}</td>
+                      <td>${escapeHtml(m.email)}</td>
+                      <td>${escapeHtml(m.phone || m.company || 'N/A')}</td>
+                      <td style="color:var(--cyan); font-weight:600;">${escapeHtml(m.subject || m.service || 'General')}</td>
+                      <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.message)}</td>
+                      <td>${new Date(m.created_at).toLocaleString()}</td>
+                      <td>
+                        <button class="btn btn-secondary btn-sm" onclick='viewMessage(${JSON.stringify(m)})'>View</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMsg('${m.id}')">Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <div>Page ${data.page} of ${data.totalPages || 1} &bull; Total ${data.total} records</div>
+              <div class="page-controls">
+                <button class="btn btn-secondary btn-sm" ${data.page <= 1 ? 'disabled' : ''} onclick="changePage('messages', ${data.page - 1})">&larr; Prev</button>
+                <button class="btn btn-secondary btn-sm" ${data.page >= data.totalPages ? 'disabled' : ''} onclick="changePage('messages', ${data.page + 1})">Next &rarr;</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading messages: ${err.message}</p></div>`;
+      }
+    }
+
+    function viewMessage(m) {
+      document.getElementById('modal-title').innerText = `Message from ${m.name}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div style="font-size:13.5px; line-height:1.6;">
+          <p><strong>Type:</strong> ${escapeHtml(m.type)}</p>
+          <p><strong>Sender:</strong> ${escapeHtml(m.name)} (${escapeHtml(m.email)})</p>
+          <p><strong>Phone:</strong> ${escapeHtml(m.phone || 'N/A')}</p>
+          <p><strong>Company:</strong> ${escapeHtml(m.company || 'N/A')}</p>
+          <p><strong>Subject/Service:</strong> ${escapeHtml(m.subject || m.service || 'General')}</p>
+          <p style="margin-top:12px;"><strong>Message:</strong></p>
+          <div style="background:var(--bg-surface); padding:14px; border-radius:8px; border:1px solid var(--border); margin-top:6px; white-space:pre-wrap;">${escapeHtml(m.message)}</div>
+        </div>
+      `;
+      document.getElementById('modal-footer').innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Close</button>`;
+      document.getElementById('universal-modal').classList.add('show');
+    }
+
+    async function deleteMsg(id) {
+      if (!confirm('Are you sure you want to delete this message?')) return;
+      await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+      showToast('Message deleted');
+      fetchStats();
+      renderMessages();
+    }
+
+    // --- SETTINGS ---
+    async function renderSettings() {
+      const container = document.getElementById('tab-content');
+      container.innerHTML = '<div class="panel"><p style="color:var(--text-muted)">Loading settings...</p></div>';
+
+      try {
+        const res = await fetch('/api/settings');
+        const settings = await res.json();
+        const map = {};
+        settings.forEach(s => map[s.key] = s.value);
+
+        container.innerHTML = `
+          <div class="panel" style="max-width:700px;">
+            <div class="panel-header">
+              <div class="panel-title">⚙️ CyberShield Security Configurations</div>
+            </div>
+            <form onsubmit="saveSettings(event)" style="display:flex; flex-direction:column; gap:16px;">
+              <div class="form-group">
+                <label class="form-label">Alert Notification Email</label>
+                <input type="email" id="setting-alert-email" class="form-input" value="${escapeHtml(map.alert_email || 'admin@cybershield.com')}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Max Allowed File Size (Bytes)</label>
+                <input type="number" id="setting-max-size" class="form-input" value="${map.max_file_size || 52428800}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Heuristic Detection Engine</label>
+                <select id="setting-heuristics" class="form-select">
+                  <option value="enabled" ${map.heuristic_detection === 'enabled' ? 'selected' : ''}>Enabled (Real-time Hash & Signature Analysis)</option>
+                  <option value="disabled" ${map.heuristic_detection === 'disabled' ? 'selected' : ''}>Disabled</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">System Maintenance Mode</label>
+                <select id="setting-maintenance" class="form-select">
+                  <option value="disabled" ${map.maintenance_mode === 'disabled' ? 'selected' : ''}>Disabled (Live)</option>
+                  <option value="enabled" ${map.maintenance_mode === 'enabled' ? 'selected' : ''}>Enabled (Under Maintenance)</option>
+                </select>
+              </div>
+              <div style="margin-top:12px;">
+                <button type="submit" class="btn btn-primary">Save System Settings</button>
+              </div>
+            </form>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="panel"><p style="color:var(--red);">Error loading settings: ${err.message}</p></div>`;
+      }
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const payload = {
+        alert_email: document.getElementById('setting-alert-email').value,
+        max_file_size: document.getElementById('setting-max-size').value,
+        heuristic_detection: document.getElementById('setting-heuristics').value,
+        maintenance_mode: document.getElementById('setting-maintenance').value
+      };
+
+      await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showToast('Settings successfully updated');
+    }
+
+    // --- SEARCH & FILTER HANDLERS ---
+    function handleSearch(tab, val) {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        tableState[tab].search = val;
+        tableState[tab].page = 1;
+        renderTab();
+      }, 350);
+    }
+
+    function handleFilter(tab, key, val) {
+      tableState[tab][key] = val;
+      tableState[tab].page = 1;
+      renderTab();
+    }
+
+    function changePage(tab, page) {
+      tableState[tab].page = page;
+      renderTab();
+    }
+
+    // --- CREATE / EDIT / DELETE MODAL ---
+    function openCreateModal() {
+      const modal = document.getElementById('universal-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const saveBtn = document.getElementById('modal-save-btn');
+
+      if (currentTab === 'users') {
+        title.innerText = 'Add New User';
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="f-name" class="form-input" placeholder="e.g. Rikshi Sundar" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="f-email" class="form-input" placeholder="user@cybershield.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="f-password" class="form-input" placeholder="Secure Password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select id="f-role" class="form-select">
+              <option value="analyst">Security Analyst</option>
+              <option value="manager">Manager</option>
+              <option value="viewer">Viewer</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input type="text" id="f-department" class="form-input" value="Security Operations" />
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            name: document.getElementById('f-name').value,
+            email: document.getElementById('f-email').value,
+            password: document.getElementById('f-password').value,
+            role: document.getElementById('f-role').value,
+            department: document.getElementById('f-department').value
+          };
+          const res = await fetch('/api/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            closeModal();
+            showToast('User created successfully');
+            fetchStats();
+            renderUsers();
+          } else {
+            const err = await res.json();
+            alert(err.message || 'Error creating user');
+          }
+        };
+      } else if (currentTab === 'projects') {
+        title.innerText = 'Add New Project';
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Project Title</label>
+            <input type="text" id="f-title" class="form-input" placeholder="e.g. Global Threat Intelligence Grid" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" id="f-category" class="form-input" placeholder="e.g. Cloud Security" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Client Name</label>
+            <input type="text" id="f-client" class="form-input" placeholder="e.g. Apex Financial" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lead Analyst</label>
+            <input type="text" id="f-lead" class="form-input" value="Rikshi" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="f-status" class="form-select">
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="planning">Planning</option>
+            </select>
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            title: document.getElementById('f-title').value,
+            category: document.getElementById('f-category').value,
+            client: document.getElementById('f-client').value,
+            lead_analyst: document.getElementById('f-lead').value,
+            status: document.getElementById('f-status').value
+          };
+          await fetch('/api/projects', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('Project created');
+          fetchStats();
+          renderProjects();
+        };
+      } else if (currentTab === 'vulnerabilities') {
+        title.innerText = 'Register New Vulnerability (CVE)';
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">CVE Identifier</label>
+            <input type="text" id="f-cve" class="form-input" placeholder="CVE-2026-XXXX" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vulnerability Title</label>
+            <input type="text" id="f-title" class="form-input" placeholder="Short description" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVSS Score (0.0 - 10.0)</label>
+            <input type="number" step="0.1" id="f-cvss" class="form-input" value="7.5" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity Level</label>
+            <select id="f-severity" class="form-select">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Patch Status</label>
+            <select id="f-patch" class="form-select">
+              <option value="unpatched">Unpatched</option>
+              <option value="in_progress">In Progress</option>
+              <option value="patched">Patched</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Affected Assets</label>
+            <input type="number" id="f-assets" class="form-input" value="1" />
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            cve_id: document.getElementById('f-cve').value,
+            title: document.getElementById('f-title').value,
+            cvss_score: document.getElementById('f-cvss').value,
+            severity: document.getElementById('f-severity').value,
+            patch_status: document.getElementById('f-patch').value,
+            affected_assets: document.getElementById('f-assets').value
+          };
+          await fetch('/api/vulnerabilities', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('Vulnerability recorded');
+          fetchStats();
+          renderVulnerabilities();
+        };
+      } else if (currentTab === 'incidents') {
+        title.innerText = 'Log New Incident';
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Incident Title</label>
+            <input type="text" id="f-title" class="form-input" placeholder="e.g. Ransomware Alert on Database" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea id="f-desc" class="form-textarea" placeholder="Detailed symptoms and telemetry"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select id="f-priority" class="form-select">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" id="f-category" class="form-input" value="Malware" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assignee</label>
+            <input type="text" id="f-assignee" class="form-input" value="Sarah Chen" />
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            title: document.getElementById('f-title').value,
+            description: document.getElementById('f-desc').value,
+            priority: document.getElementById('f-priority').value,
+            category: document.getElementById('f-category').value,
+            assignee: document.getElementById('f-assignee').value
+          };
+          await fetch('/api/incidents', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('Incident logged');
+          fetchStats();
+          renderIncidents();
+        };
+      }
+
+      modal.classList.add('show');
+    }
+
+    function openEditModal(entity, item) {
+      const modal = document.getElementById('universal-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      const saveBtn = document.getElementById('modal-save-btn');
+
+      if (entity === 'users') {
+        title.innerText = `Edit User: ${item.name}`;
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input type="text" id="e-name" class="form-input" value="${escapeHtml(item.name)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input type="text" id="e-dept" class="form-input" value="${escapeHtml(item.department || '')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select id="e-role" class="form-select">
+              <option value="admin" ${item.role === 'admin' ? 'selected' : ''}>Administrator</option>
+              <option value="analyst" ${item.role === 'analyst' ? 'selected' : ''}>Analyst</option>
+              <option value="manager" ${item.role === 'manager' ? 'selected' : ''}>Manager</option>
+              <option value="viewer" ${item.role === 'viewer' ? 'selected' : ''}>Viewer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="e-status" class="form-select">
+              <option value="active" ${item.status === 'active' ? 'selected' : ''}>Active</option>
+              <option value="inactive" ${item.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+            </select>
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            name: document.getElementById('e-name').value,
+            department: document.getElementById('e-dept').value,
+            role: document.getElementById('e-role').value,
+            status: document.getElementById('e-status').value
+          };
+          await fetch(`/api/users/${item.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('User updated');
+          renderUsers();
+        };
+      } else if (entity === 'projects') {
+        title.innerText = `Edit Project: ${item.title}`;
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" id="e-title" class="form-input" value="${escapeHtml(item.title)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Client</label>
+            <input type="text" id="e-client" class="form-input" value="${escapeHtml(item.client)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lead Analyst</label>
+            <input type="text" id="e-lead" class="form-input" value="${escapeHtml(item.lead_analyst || '')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Threats Prevented</label>
+            <input type="number" id="e-threats" class="form-input" value="${item.threats_prevented || 0}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="e-status" class="form-select">
+              <option value="in_progress" ${item.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+              <option value="completed" ${item.status === 'completed' ? 'selected' : ''}>Completed</option>
+              <option value="planning" ${item.status === 'planning' ? 'selected' : ''}>Planning</option>
+            </select>
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            title: document.getElementById('e-title').value,
+            client: document.getElementById('e-client').value,
+            lead_analyst: document.getElementById('e-lead').value,
+            threats_prevented: document.getElementById('e-threats').value,
+            status: document.getElementById('e-status').value
+          };
+          await fetch(`/api/projects/${item.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('Project updated');
+          renderProjects();
+        };
+      } else if (entity === 'vulnerabilities') {
+        title.innerText = `Edit CVE: ${item.cve_id}`;
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" id="e-title" class="form-input" value="${escapeHtml(item.title)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVSS Score</label>
+            <input type="number" step="0.1" id="e-cvss" class="form-input" value="${item.cvss_score}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity</label>
+            <select id="e-severity" class="form-select">
+              <option value="critical" ${item.severity === 'critical' ? 'selected' : ''}>Critical</option>
+              <option value="high" ${item.severity === 'high' ? 'selected' : ''}>High</option>
+              <option value="medium" ${item.severity === 'medium' ? 'selected' : ''}>Medium</option>
+              <option value="low" ${item.severity === 'low' ? 'selected' : ''}>Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Patch Status</label>
+            <select id="e-patch" class="form-select">
+              <option value="unpatched" ${item.patch_status === 'unpatched' ? 'selected' : ''}>Unpatched</option>
+              <option value="in_progress" ${item.patch_status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+              <option value="patched" ${item.patch_status === 'patched' ? 'selected' : ''}>Patched</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Affected Assets</label>
+            <input type="number" id="e-assets" class="form-input" value="${item.affected_assets}" />
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            title: document.getElementById('e-title').value,
+            cvss_score: document.getElementById('e-cvss').value,
+            severity: document.getElementById('e-severity').value,
+            patch_status: document.getElementById('e-patch').value,
+            affected_assets: document.getElementById('e-assets').value
+          };
+          await fetch(`/api/vulnerabilities/${item.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('Vulnerability updated');
+          fetchStats();
+          renderVulnerabilities();
+        };
+      } else if (entity === 'incidents') {
+        title.innerText = `Edit Incident: ${item.id}`;
+        body.innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" id="e-title" class="form-input" value="${escapeHtml(item.title)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="e-status" class="form-select">
+              <option value="open" ${item.status === 'open' ? 'selected' : ''}>Open</option>
+              <option value="investigating" ${item.status === 'investigating' ? 'selected' : ''}>Investigating</option>
+              <option value="contained" ${item.status === 'contained' ? 'selected' : ''}>Contained</option>
+              <option value="resolved" ${item.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select id="e-priority" class="form-select">
+              <option value="critical" ${item.priority === 'critical' ? 'selected' : ''}>Critical</option>
+              <option value="high" ${item.priority === 'high' ? 'selected' : ''}>High</option>
+              <option value="medium" ${item.priority === 'medium' ? 'selected' : ''}>Medium</option>
+              <option value="low" ${item.priority === 'low' ? 'selected' : ''}>Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assignee</label>
+            <input type="text" id="e-assignee" class="form-input" value="${escapeHtml(item.assignee)}" />
+          </div>
+        `;
+        saveBtn.onclick = async () => {
+          const payload = {
+            title: document.getElementById('e-title').value,
+            status: document.getElementById('e-status').value,
+            priority: document.getElementById('e-priority').value,
+            assignee: document.getElementById('e-assignee').value
+          };
+          await fetch(`/api/incidents/${item.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          closeModal();
+          showToast('Incident updated');
+          fetchStats();
+          renderIncidents();
+        };
+      }
+
+      modal.classList.add('show');
+    }
+
+    async function confirmDelete(entity, id, label) {
+      if (!confirm(`Are you sure you want to permanently delete "${label}"? This action cannot be undone.`)) {
+        return;
+      }
+      try {
+        await fetch(`/api/${entity}/${id}`, { method: 'DELETE' });
+        showToast(`Record deleted successfully`);
+        fetchStats();
+        renderTab();
+      } catch (e) {
+        alert('Failed to delete record: ' + e.message);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('universal-modal').classList.remove('show');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    // Initialize
+    fetchStats();
+    renderTab();
+  </script>
+</body>
+</html>
+
